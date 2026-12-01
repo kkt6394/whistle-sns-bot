@@ -771,5 +771,25 @@
   "images": [
    "docs/release/promo/reftalk/out/gk-8sec-en/story.jpg"
   ]
+ },
+ {
+  "at": "2026-12-05T19:00",
+  "account": "kr",
+  "kind": "carousel",
+  "label": "[kr 피드] 심판 말 4 경고 누적",
+  "images": [
+   "docs/release/promo/reftalk/out/second-yellow-ko/1.jpg",
+   "docs/release/promo/reftalk/out/second-yellow-ko/2.jpg",
+   "docs/release/promo/reftalk/out/second-yellow-ko/3.jpg"
+  ],
+  "caption": "두 번째 경고, 이 선수였던가? 🟨🟨\n\n후반 40분, 또 반칙한 선수. 전반에 경고를 준 게 누구였는지 떠올려야 하는 순간이 있어요.\n경고를 선수 번호로 기록해 두면, 같은 선수에게 두 번째 경고를 기록하는 순간 워치가 \"경고 2회 → 퇴장\"으로 알려 줘요.\n\n경고 준 선수, 어떻게 기억하세요? 1(기록 카드), 2(머릿속), 3(워치·앱) 댓글로 남겨 주세요 👇\n\n카드 기록은 PRO 기능이에요. 7일 무료 체험, 프로필 링크 👆\n\n#축구심판 #심판 #옐로카드 #경고누적 #생활축구"
+ },
+ {
+  "at": "2026-12-05T19:30",
+  "account": "kr",
+  "label": "[kr] 새 게시물 알림 경고 누적",
+  "images": [
+   "docs/release/promo/reftalk/out/second-yellow-ko/story.jpg"
+  ]
  }
 ]
