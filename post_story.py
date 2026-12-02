@@ -1,7 +1,7 @@
 """인스타 스토리를 Graph API로 올린다 — Business Suite 예약 스토리가 계속 실패해서(11-08~10) 대신 쓴다.
 
 순서표: docs/release/sns/story-queue.json  [{"at": "2026-11-12T18:00"(KST), "label", "images": [저장소 경로…]}]
-  python3 scripts/post_story.py upload      순서표 그림을 Pages 저장소 story-media 가지 story/<MMDD>/에 올림(있으면 건너뜀)
+  python3 scripts/post_story.py upload      순서표 그림을 Pages 저장소 story-media 가지 story/h/<내용 지문>에 올림 + 지문표 story-media.json 씀
   python3 scripts/post_story.py due         시각이 지났고 아직 안 올린 줄을 올림(6시간 넘게 지난 건 건너뛰고 알림) — launchd가 15분마다
   python3 scripts/post_story.py now <번호>   그 줄을 지금 올림(0부터)
   python3 scripts/post_story.py list        순서표와 올린 상태
@@ -13,8 +13,10 @@
 설치: bash scripts/install_story_job.sh
 """
 import base64
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -27,6 +29,8 @@ KST = timezone(timedelta(hours=9))
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 QUEUE = next(p for p in [HERE / "story-queue.json", ROOT / "docs/release/sns/story-queue.json"] if p.exists())
+# 그림마다 내용 지문(sha256) — upload가 적고, 올릴 자리 이름과 게시 직전 대조에 쓴다(12-03)
+MEDIA = QUEUE.with_name("story-media.json")
 # 클라우드(GitHub Actions, whistle-sns-bot)에서는 WHISTLE_STATE_DIR로 저장소 안 state/를 쓴다(11-16)
 STATE = Path(os.environ.get("WHISTLE_STATE_DIR", Path.home() / ".local/share/whistle")) / "story-posted.json"
 ALERTS = []
@@ -43,8 +47,30 @@ def when(item):
 
 
 def remote_path(item, img):
-    # 폴더 이름까지 넣는다 — 같은 날 한국어·영어 캐러셀이 둘 다 1.jpg라 겹쳐서 영어 계정에 한국어 그림이 올라갔다(12-02)
-    return f"story/{when(item):%m%d}/{Path(img).parent.name}/{Path(img).name}"
+    """올릴 자리는 그림 내용 지문으로 정한다 — 다른 그림이 같은 자리에 갈 수 없고, 그림을 고치면 자리도 바뀐다.
+    (12-02: 날짜+파일 이름이던 때 같은 날 한국어·영어 캐러셀이 둘 다 1.jpg라 영어 계정에 한국어 그림이 올라갔다)"""
+    h = load(MEDIA, {}).get(img)
+    if not h:
+        raise RuntimeError(f"그림 지문이 없음(upload를 먼저 돌릴 것): {img}")
+    return f"story/h/{h}{Path(img).suffix}"
+
+
+def check(item):
+    """계정과 언어가 맞는지 — 한국 계정 줄은 그림 경로에 ko 표시와 한글 글, 영어 계정 줄은 ko 표시도 한글 글도 없어야 한다."""
+    kr = item.get("account", "en") == "kr"
+    for img in item["images"]:
+        if ("ko" in re.split(r"[-_/.]", img.lower())) != kr:
+            raise RuntimeError(f"계정과 그림 언어가 다름({'한국' if kr else '영어'} 계정): {img}")
+    if item.get("caption") and bool(re.search("[가-힣]", item["caption"])) != kr:
+        raise RuntimeError(f"계정과 글 언어가 다름({'한국' if kr else '영어'} 계정): {item['label']}")
+
+
+def verify(item):
+    """게시 직전: 올라가 있는 그림을 받아 지문이 순서표 것과 같은지 본다."""
+    for img in item["images"]:
+        with urllib.request.urlopen(raw_url(item, img), timeout=120) as r:
+            if hashlib.sha256(r.read()).hexdigest()[:20] != load(MEDIA, {})[img]:
+                raise RuntimeError(f"올라가 있는 그림이 순서표 그림과 다름: {img}")
 
 
 def raw_url(item, img):
@@ -67,11 +93,10 @@ def notify(msg, fail=True):
 
 def upload():
     todo = [i for i in load(QUEUE, []) if datetime.now(KST) - when(i) <= STALE]  # 지난 줄은 다시 올리지 않는다
-    seen = {}
-    for item in todo:  # 다른 그림이 같은 자리에 가면 먼저 올라간 그림이 대신 게시된다 — 올리기 전에 막는다
-        for img in item["images"]:
-            if seen.setdefault(remote_path(item, img), img) != img:
-                sys.exit(f"그림 자리가 겹침: {remote_path(item, img)} ← {seen[remote_path(item, img)]} / {img}")
+    for item in todo:
+        check(item)
+    media = {img: hashlib.sha256((ROOT / img).read_bytes()).hexdigest()[:20] for item in todo for img in item["images"]}
+    MEDIA.write_text(json.dumps(media, ensure_ascii=False, indent=1) + "\n")
     for item in todo:
         for img in item["images"]:
             rp = remote_path(item, img)
@@ -213,6 +238,8 @@ def run(item, check=True):
             mark(item, dup, "business-suite")
             print("Business Suite 예약이 올라가 있어 건너뜀", item["label"], dup)
             return True
+        check(item)
+        verify(item)
         ids = publish(item)
     except Exception as e:  # noqa: BLE001
         notify(f"실패: {item['label']} — {e}")
