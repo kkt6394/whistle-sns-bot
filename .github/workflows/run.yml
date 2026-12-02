@@ -1,8 +1,9 @@
 name: sns
-# 5분마다: 예약 스토리·피드 게시. 기록은 state/에 커밋한다. 이벤트 DM은 dm.yml.
+# 한 번 시작하면 5시간 반 동안 5분마다 예약 스토리·피드를 올리고, 끝날 때 스스로 다음 실행을 잇는다(12-03).
+# GitHub 예약 실행은 하루 한두 번만 붙어서 이어 달리기로 바꿈 — 예약은 끊겼을 때 다시 잇는 용도. 기록은 state/에 커밋. 이벤트 DM은 dm.yml.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -11,11 +12,12 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     env:
       TZ: Asia/Seoul
       WHISTLE_STATE_DIR: state
@@ -30,17 +32,27 @@ jobs:
           mkdir -p ~/.config/whistle
           printf '%s' "$META" > ~/.config/whistle/meta.json
 
-      - name: 스토리·피드
-        if: always()
-        run: python3 post_story.py due
-
-      - name: 기록 저장
-        if: always()
+      - name: 5분마다 확인 (5시간 반)
         run: |
           git config user.name "whistle-sns-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state
-          if ! git diff --cached --quiet; then
-            git commit -q -m "state"
-            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 3; done
-          fi
+          end=$(( $(date +%s) + 330 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            git pull -q --rebase || true
+            python3 post_story.py due || failed=1
+            git add state
+            if ! git diff --cached --quiet; then
+              git commit -q -m "state"
+              for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 3; done
+            fi
+            [ -n "${failed:-}" ] && break
+            sleep 270
+          done
+          # 게시 실패가 있었으면 5분 쉬고 실패로 끝내 GitHub 메일이 가게 한다(다음 실행은 아래에서 잇는다)
+          if [ -n "${failed:-}" ]; then sleep 270; exit 1; fi
+
+      - name: 다음 실행 잇기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run run.yml -R ${{ github.repository }}
