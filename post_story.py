@@ -43,7 +43,8 @@ def when(item):
 
 
 def remote_path(item, img):
-    return f"story/{when(item):%m%d}/{Path(img).name}"
+    # 폴더 이름까지 넣는다 — 같은 날 한국어·영어 캐러셀이 둘 다 1.jpg라 겹쳐서 영어 계정에 한국어 그림이 올라갔다(12-02)
+    return f"story/{when(item):%m%d}/{Path(img).parent.name}/{Path(img).name}"
 
 
 def raw_url(item, img):
@@ -65,7 +66,13 @@ def notify(msg, fail=True):
 
 
 def upload():
-    for item in load(QUEUE, []):
+    todo = [i for i in load(QUEUE, []) if datetime.now(KST) - when(i) <= STALE]  # 지난 줄은 다시 올리지 않는다
+    seen = {}
+    for item in todo:  # 다른 그림이 같은 자리에 가면 먼저 올라간 그림이 대신 게시된다 — 올리기 전에 막는다
+        for img in item["images"]:
+            if seen.setdefault(remote_path(item, img), img) != img:
+                sys.exit(f"그림 자리가 겹침: {remote_path(item, img)} ← {seen[remote_path(item, img)]} / {img}")
+    for item in todo:
         for img in item["images"]:
             rp = remote_path(item, img)
             ok = subprocess.run(["gh", "api", f"repos/{REPO}/contents/{rp}?ref={BRANCH}", "--silent"], capture_output=True).returncode == 0
