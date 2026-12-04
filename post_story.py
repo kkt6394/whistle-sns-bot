@@ -220,9 +220,9 @@ def replace_old(item, dup):
     return gone
 
 
-def run(item, check=True):
+def run(item, dedupe=True):  # 인자 이름이 check면 위 check()를 가린다(12-04 'bool' object is not callable)
     try:
-        dup = already_up(item) if check else []
+        dup = already_up(item) if dedupe else []
         if dup and item.get("replace_old"):
             gone = replace_old(item, dup)
             dup = [d for d in dup if d not in gone]
@@ -277,7 +277,7 @@ def main():
         due()
         sys.exit(1 if ALERTS else 0)
     elif cmd == "now":
-        sys.exit(0 if run(q[int(sys.argv[2])], check=False) else 1)
+        sys.exit(0 if run(q[int(sys.argv[2])], dedupe=False) else 1)
     else:
         s = load(STATE, {})
         for i, item in enumerate(q):
