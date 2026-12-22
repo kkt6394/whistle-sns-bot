@@ -36,6 +36,8 @@ STATE = Path(os.environ.get("WHISTLE_STATE_DIR", Path.home() / ".local/share/whi
 ALERTS = []
 REPO, BRANCH = "kkt6394/kkt6394.github.io", "story-media"
 STALE = timedelta(hours=6)
+# 릴스 표지로 쓸 장면(ms). 안 주면 0 = 첫 프레임인데 첫 장면이 검은 화면에서 밝아져 표지가 까맣게 나왔다(12-13~22). 줄마다 "thumb_ms"로 바꿀 수 있다
+REEL_THUMB_MS = 1500
 
 
 def load(p, default):
@@ -151,7 +153,8 @@ def publish_feed(item, base, uid, tok):
     """피드 캐러셀·릴스 (11-12)"""
     if item["kind"] == "reel":
         cid = _call(f"{base}/{uid}/media", {"media_type": "REELS", "video_url": raw_url(item, item["images"][0]),
-                                            "caption": item["caption"], "share_to_feed": "true", "access_token": tok})["id"]
+                                            "caption": item["caption"], "share_to_feed": "true",
+                                            "thumb_offset": item.get("thumb_ms", REEL_THUMB_MS), "access_token": tok})["id"]
         _wait(base, cid, tok, item["label"], tries=90)
     else:
         kids = [_call(f"{base}/{uid}/media", {"image_url": raw_url(item, img), "is_carousel_item": "true",
