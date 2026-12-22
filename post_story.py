@@ -6,6 +6,7 @@
   python3 scripts/post_story.py now <번호>   그 줄을 지금 올림(0부터)
   python3 scripts/post_story.py list        순서표와 올린 상태
 "manual": true 줄은 올리지 않고 그 시각에 맥 알림 + 그림을 연다(퀴즈 스티커는 API 미지원 → 폰 앱에서 직접, "sticker"에 보기·정답).
+스토리 줄(kind 없음)의 images에 mp4를 넣으면 영상 스토리로 올라간다(12-23).
 "kind": "carousel"(images 여러 장, JPG) 또는 "reel"(images에 mp4 하나) 줄은 피드 글로 올린다 — "caption" 필수(11-12, 한국 계정 피드).
 "account": "kr" 줄은 한국어 계정 @whistlepro_kr로 올린다(없으면 영어 계정 @whistlepro.app).
 올린 기록은 ~/.local/share/whistle/story-posted.json. 토큰은 ~/.config/whistle/meta.json
@@ -171,15 +172,10 @@ def publish(item):
     if item.get("kind") in ("carousel", "reel"):
         return publish_feed(item, base, uid, tok)
     ids = []
-    for img in item["images"]:  # 장마다 따로 올린다(스토리는 한 장씩)
-        cid = _call(f"{base}/{uid}/media", {"image_url": raw_url(item, img), "media_type": "STORIES", "access_token": tok})["id"]
-        for _ in range(30):
-            st = _call(f"{base}/{cid}?fields=status_code&access_token={tok}")["status_code"]
-            if st == "FINISHED":
-                break
-            if st == "ERROR":
-                raise RuntimeError(f"{img} 처리 실패")
-            time.sleep(4)
+    for img in item["images"]:  # 장마다 따로 올린다(스토리는 한 장씩). mp4는 영상 스토리(12-23)
+        video = img.lower().endswith(".mp4")
+        cid = _call(f"{base}/{uid}/media", {"video_url" if video else "image_url": raw_url(item, img), "media_type": "STORIES", "access_token": tok})["id"]
+        _wait(base, cid, tok, img, tries=90 if video else 30, gap=5 if video else 4)
         ids.append(_call(f"{base}/{uid}/media_publish", {"creation_id": cid, "access_token": tok})["id"])
     return ids
 
