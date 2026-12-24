@@ -1327,5 +1327,39 @@
   "images": [
    "docs/release/promo/muse/out/dog-en.mp4"
   ]
+ },
+ {
+  "at": "2027-01-03T19:00",
+  "account": "kr",
+  "kind": "reel",
+  "label": "[kr 피드] 침대 축구 릴스",
+  "images": [
+   "docs/release/promo/muse/out/drama-ko.mp4"
+  ],
+  "caption": "이기고 있으면 왜 갑자기 아플까요? 🟨\nWhistle PRO에서 중단 버튼을 꾹 누르면 멈춘 시간을 따로 재 줍니다. 추가시간 정할 때 보세요.\n경기 타이머는 무료. App Store·Google Play에서 \"Whistle PRO\"를 검색하세요.\n침대 축구 많이 본 심판 친구에게 보내 주세요.\n#축구심판 #침대축구 #애플워치 #갤럭시워치"
+ },
+ {
+  "at": "2027-01-03T19:00",
+  "account": "kr",
+  "label": "[kr 스토리] 침대 축구 영상",
+  "images": [
+   "docs/release/promo/muse/out/drama-ko.mp4"
+  ]
+ },
+ {
+  "at": "2027-01-03T20:00",
+  "kind": "reel",
+  "label": "[피드] 침대 축구 릴스",
+  "images": [
+   "docs/release/promo/muse/out/drama-en.mp4"
+  ],
+  "caption": "1-0 up and suddenly in agony? 🟨\nHold the pause button in Whistle PRO and it times the stoppage separately, ready for added time.\nThe match timer is free. Search \"Whistle PRO\" on the App Store or Google Play.\nSend this to a ref who has seen it all.\n#soccerreferee #footballreferee #applewatch #timewasting"
+ },
+ {
+  "at": "2027-01-03T20:00",
+  "label": "[스토리] 침대 축구 영상",
+  "images": [
+   "docs/release/promo/muse/out/drama-en.mp4"
+  ]
  }
 ]
