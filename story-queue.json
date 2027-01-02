@@ -1363,6 +1363,40 @@
   ]
  },
  {
+  "at": "2027-01-07T19:00",
+  "account": "kr",
+  "kind": "reel",
+  "label": "[kr 피드] 심판이 뛴 길 릴스",
+  "images": [
+   "docs/release/promo/blender/out/run-path-ko.mp4"
+  ],
+  "caption": "오늘 이 선, 누가 그렸을까요? 🏃\n90분 동안 심판이 뛴 길입니다.\nWhistle PRO는 뛴 길과 거리를 리플레이 영상으로 만들어 줍니다. (PRO, 7일 무료 체험)\nApp Store·Google Play에서 \"Whistle PRO\"를 검색하세요.\n많이 뛰는 심판 친구에게 보내 주세요.\n#축구심판 #애플워치 #갤럭시워치"
+ },
+ {
+  "at": "2027-01-07T19:00",
+  "account": "kr",
+  "label": "[kr 스토리] 심판이 뛴 길 영상",
+  "images": [
+   "docs/release/promo/blender/out/run-path-ko.mp4"
+  ]
+ },
+ {
+  "at": "2027-01-07T20:00",
+  "kind": "reel",
+  "label": "[피드] 심판이 뛴 길 릴스",
+  "images": [
+   "docs/release/promo/blender/out/run-path-en.mp4"
+  ],
+  "caption": "Who drew this line? 🏃\nA referee, in 90 minutes.\nWhistle PRO turns your route and distance into a replay video. (PRO, 7-day free trial)\nSearch \"Whistle PRO\" on the App Store or Google Play.\nSend this to a ref who never stops running.\n#soccerreferee #footballreferee #applewatch #galaxywatch"
+ },
+ {
+  "at": "2027-01-07T20:00",
+  "label": "[스토리] 심판이 뛴 길 영상",
+  "images": [
+   "docs/release/promo/blender/out/run-path-en.mp4"
+  ]
+ },
+ {
   "at": "2027-01-09T19:00",
   "account": "kr",
   "kind": "reel",
